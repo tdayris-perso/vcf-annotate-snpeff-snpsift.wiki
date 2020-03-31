@@ -15,54 +15,34 @@ However, if you want to, you can build them manually: every single part of these
 
 ## Automatic configuration building
 
-### `config.yaml`
+### `prepare_pipeline.py`
 
-Use `prepare_config.py` located in the folder `scripts` to automatically build the `config.yaml` file. It is a command line interfaced python 3 script, which you'll be able to run as soon as you activated the provided conda environment.
+The script `prepare_pipeline.py` is your friend during the fastidious step of pipeline customization: it builds both config file and design file. By default, this script will not overwrite any existing files.
 
+Your can test the `prepare_pipeline.py` by running `make all-unit-test`. See the section of this documentation that is related to "Testing" for more information.
 
-    # Activate conda environment
-    conda activate rna-count-salmon
-
-    # Get help about command line arguments
-    python3 /path/to/rna-count-salmon/scripts/prepare_config.py -h
-
-
-Please find below some usage examples:
-
-
-    # Whole pipeline
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_config.py /path/to/fasta_file.fa
-
-    # No quality controls, only quantification
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_config.py /path/to/fasta_file.fa --no-fastqc --no-multiqc
-
-    # Whole pipeline, verbose mode activated
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_config.py /path/to/fasta_file.fa -v
-
-
-### `design.tsv`
-
-Use `prepare_design.py` located in the folder `scripts` to automatically build the `design.tsv` file. It is a command line interfaced python 3 script, which you'll be able to run as soon as you activated the provided conda environment.
-
+You may have all possible arguments of the script `prepare_pipeline.py` with its argument `--help`:
 
     # Activate conda environment
-    conda activate rna-count-salmon
+    conda activate vcf-annotate-snpeff-snpsift
 
-    # Get help about command line arguments
-    python3 /path/to/rna-count-salmon/scripts/prepare_design.py -h
+    # Read help
+    python3.8 prepare_pipeline.py --help
 
+Please, find below running examples:
 
-Please find below some usage examples:
+    # In case I want all default parameters, and my VCF files are in vcf_dir:
+    python3.8 vcf_dir path/GWASCat.tsv path/GeneSets.gmt path/dbNSFP.tsv
 
-
-    # Single ended reads example:
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_design.py tests/reads --single
-
-    # Paired-end libary example:
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_design.py tests/reads
-
-    # Search in fastq files sub-directories:
-    python3.7 /path/to/rna-count-salmon/scripts/prepare_design.py tests --recursive
+    # Same case as above, but
+    # - I want snpeff not to run with pre-installed genomes
+    # - I wans to search recursively in vcf_dir for VCF files
+    python3.8 vcf_dir \
+              path/GWASCat.tsv \
+              path/GeneSets.gmt \
+              path/dbNSFP.tsv \
+              --snpeff-extra '-no-genome'
+              --recursive
 
 
 ## Detailed content of the `config.yaml`
@@ -80,16 +60,17 @@ This is a [yaml](https://en.wikipedia.org/wiki/YAML) file. The following keys ar
       - /path/to/cold_storage1 (string)
       - /path/to/cold_storage2 (string)
       ...
-    # As key: key: value
+    # As nested key: key: value
     ref:
       GWASCat: /path/to/gwascat.tsv
       GeneSets: /path/to/GeneSets.gmt
       dbNSFP: /path/to/dbNSFP.tsv
     params:
-    snpeff_extra: Extra parameters (string) for SnpEff
-    snpsift_GWASCat_extra: Extra parameters (string) for Snpsift
-    snpsift_GeneSets_extra: Extra parameters (string) for Snpsift
-    snpsift_dbNSFP_extra: Extra parameters (string) for Snpsift
+      snpeff_extra: Extra parameters (string) for SnpEff
+      snpsift_varType_extra: Extra parameters (string) for SnpSift
+      snpsift_GWASCat_extra: Extra parameters (string) for Snpsift
+      snpsift_GeneSets_extra: Extra parameters (string) for Snpsift
+      snpsift_dbNSFP_extra: Extra parameters (string) for Snpsift
     workflow
       multiqc: weather to run multiqc or not (boolean)
 
@@ -104,19 +85,18 @@ A complete config.yaml file would look like this:
     cold_storage:
       - /media
     ref:
-      fasta: /path/to/genome/sequence.fa
-      gtf: /path/to/genome/annotaton.gtf
+      GWASCat: /path/to/gwascat.tsv
+      GeneSets: /path/to/GeneSets.gmt
+      dbNSFP: /path/to/dbNSFP.tsv
     workflow:
-      fastqc: true
       multiqc: true
-      aggregate: true
     params:
       copy_extra: --parents --verbose
-      libType: ISF
-      salmon_index_extra: \-\-kmerLen 5
-      salmon_quant_extra: \-\-noBiasLengthThreshold \-\-minAssignedFrags 1 \-\-noEffectiveLengthCorrection
-        \-\-noLengthCorrection \-\-fasterMapping \-\-noFragLengthDist \-\-allowDovetail
-        \-\-numPreAuxModelSamples 0 \-\-numAuxModelSamples 0
+      snpeff_extra: -v
+      snpsift_varType_extra: ""
+      snpsift_GWASCat_extra: ""
+      snpsift_GeneSets_extra: ""
+      snpsift_dbNSFP_extra: "-v"
 
 
 ## Detailed content of the `design.tsv`
@@ -127,11 +107,11 @@ This is a [TSV](https://en.wikipedia.org/wiki/Tab-separated_values) file describ
 It must contain the following columns:
 
     * Sample_id: the name of each samples
-    * Upstream_file: path to the upstream fastq file
+    * VCF_File: path to the upstream VCF file
 
 The optional columns are:
 
-    * Downstream_file: path to downstream fastq files (usually your R2 in paired-end libraries)
+    * VCF_Index: path to tbi-indexed files
     * Any other information
 
 
