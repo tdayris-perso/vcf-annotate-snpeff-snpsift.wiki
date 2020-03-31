@@ -5,11 +5,10 @@ Two configuration files are required for this pipeline:
     - `config.yaml` contains command line arguments, reference paths, and system options. This is a [yaml](https://en.wikipedia.org/wiki/YAML) file.
     - `design.tsv` contains sample's identifiers and paths.
 
-We suggest that you use provided scripts to build configuration files, and then modify them if needed. Most of the time, these scripts will be enough for you.
+We suggest that you use provided script to build configuration files, and then modify them if needed. Most of the time, this scripts will be enough for you.
 Just look at:
 
-    - `prepare_config.py`
-    - `prepare_design.py`
+    - `prepare_pipeline.py`
 
 However, if you want to, you can build them manually: every single part of these files are described below.
 
