@@ -43,4 +43,12 @@ make conda-install
 
 In which `python`, `datrie`, `snakemake`, `pandas` and `git` are non-optional and essential. `Pytest`, is used to perform unit-testing. `pbgzip` is used to archive the completed work. Finally, `jinja2`, `pygraphviz`, `flask`, `openssl`, `zlib`, and `networkx` are here to handle dynamic snakemake's reporting.
 
+## Usage
+
 Every single time you will use this pipeline, you have to activate that conda environment. The activation command will not be repeated everywhere in this wiki, so please, don't forget it!
+
+To activate the environment, use:
+
+```{sh}
+conda activate vcf-annotate-snpeff-snpsift
+```
